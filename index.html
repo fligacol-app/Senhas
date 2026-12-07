@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de Senhas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--a:#2563eb;--b:#f59e0b;--ok:#10b981;--tx:#f1f5f9}
+*{box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{font-weight:800;margin:0 0 4px}
+.sub{opacity:.6;margin-bottom:24px}
+.display{background:var(--card);border-radius:24px;padding:32px 64px;text-align:center;margin-bottom:24px;box-shadow:0 10px 30px #0006}
+.display small{opacity:.6;letter-spacing:3px;text-transform:uppercase}
+#atual{font-size:7rem;font-weight:800;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;width:100%;max-width:800px}
+button{border:0;border-radius:18px;padding:26px;font-size:1.2rem;font-weight:800;color:#fff;cursor:pointer;transition:.15s;box-shadow:0 6px 18px #0005}
+button:hover{transform:translateY(-3px);filter:brightness(1.1)}
+button:active{transform:scale(.97)}
+.a{background:var(--a)}.b{background:var(--b)}.c{background:var(--ok);grid-column:1/-1}
+.info{margin-top:20px;display:flex;gap:24px;opacity:.8;font-weight:600}
+.reset{background:none;box-shadow:none;font-size:.8rem;opacity:.5;margin-top:16px;padding:8px}
+#ticket{display:none}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body *{display:none!important}
+  #ticket,#ticket *{display:block!important}
+  body{background:#fff;color:#000;padding:0;display:block}
+  #ticket{width:72mm;margin:0 auto;padding:6mm 0;text-align:center;color:#000}
+  #ticket .n1{font-size:14pt;font-weight:800}
+  #ticket .t{font-size:11pt}
+  #ticket .num{font-size:60pt;font-weight:800;line-height:1.1;margin:6mm 0}
+  #ticket .tp{font-size:14pt;font-weight:600}
+  #ticket .d{font-size:9pt;margin-top:4mm}
+}
+</style>
+</head>
+<body>
+<h1>Gestão de Senhas</h1>
+<div class="sub">Farmácia da Liga</div>
+
+<div class="display">
+  <small>A chamar</small>
+  <div id="atual">—</div>
+</div>
+
+<div class="grid">
+  <button class="a" onclick="emitir('A')">Emitir senha A<br><small>Geral</small></button>
+  <button class="b" onclick="emitir('B')">Emitir senha B<br><small>Prioritária</small></button>
+  <button class="c" onclick="chamar()">Chamar senha</button>
+</div>
+
+<div class="info">
+  <span>Em espera A: <b id="wa">0</b></span>
+  <span>Em espera B: <b id="wb">0</b></span>
+</div>
+<button class="reset" onclick="reiniciar()">Reiniciar contadores</button>
+
+<div id="ticket">
+  <div class="n1">Farmácia da Liga</div>
+  <div class="t">A sua senha</div>
+  <div class="num" id="tn"></div>
+  <div class="tp" id="tt"></div>
+  <div class="d" id="td"></div>
+</div>
+
+<script>
+const KEY='senhas_v1';
+let s=JSON.parse(localStorage.getItem(KEY)||'null')||{A:0,B:0,fila:{A:[],B:[]},atual:null};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(s));render()};
+const fmt=(t,n)=>t+String(n).padStart(3,'0');
+
+function render(){
+  document.getElementById('atual').textContent=s.atual||'—';
+  wa.textContent=s.fila.A.length;
+  wb.textContent=s.fila.B.length;
+}
+function emitir(tipo){
+  s[tipo]++;
+  const cod=fmt(tipo,s[tipo]);
+  s.fila[tipo].push(cod);
+  save();
+  tn.textContent=cod;
+  tt.textContent=tipo==='A'?'Atendimento Geral':'Atendimento Prioritário';
+  td.textContent=new Date().toLocaleString('pt-PT');
+  setTimeout(()=>window.print(),100);
+}
+function chamar(){
+  const cod=s.fila.B.shift()||s.fila.A.shift();
+  if(!cod){alert('Sem senhas em espera.');return}
+  s.atual=cod;save();
+  if('speechSynthesis' in window){
+    const u=new SpeechSynthesisUtterance('Senha '+cod[0]+', '+parseInt(cod.slice(1)));
+    u.lang='pt-PT';speechSynthesis.speak(u);
+  }
+}
+function reiniciar(){
+  if(confirm('Reiniciar todas as senhas?')){
+    s={A:0,B:0,fila:{A:[],B:[]},atual:null};save();
+  }
+}
+render();
+</script>
+</body>
+</html>
