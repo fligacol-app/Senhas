@@ -21,6 +21,7 @@ button:active{transform:scale(.97)}
 .a{background:var(--a)}.b{background:var(--b)}.c{background:var(--ok);grid-column:1/-1}
 .info{margin-top:20px;display:flex;gap:24px;opacity:.8;font-weight:600}
 .reset{background:none;box-shadow:none;font-size:.8rem;opacity:.5;margin-top:16px;padding:8px}
+#estado{margin-top:12px;font-size:.85rem;opacity:.8}
 #ticket{display:none}
 @media print{
   @page{size:80mm auto;margin:0}
@@ -55,6 +56,7 @@ button:active{transform:scale(.97)}
   <span>Em espera A: <b id="wa">0</b></span>
   <span>Em espera B: <b id="wb">0</b></span>
 </div>
+<div id="estado">⏳ A ligar ao Firebase...</div>
 <button class="reset" onclick="reiniciar()">Reiniciar contadores</button>
 
 <div id="ticket">
@@ -65,42 +67,66 @@ button:active{transform:scale(.97)}
   <div class="d" id="td"></div>
 </div>
 
-<script>
-const KEY='senhas_v1';
-let s=JSON.parse(localStorage.getItem(KEY)||'null')||{A:0,B:0,fila:{A:[],B:[]},atual:null};
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(s));render()};
-const fmt=(t,n)=>t+String(n).padStart(3,'0');
+<script type="module">
+import { db, ref, VAZIO, runTransaction, onSnapshot, setDoc } from "./firebase.js";
 
-function render(){
-  document.getElementById('atual').textContent=s.atual||'—';
-  wa.textContent=s.fila.A.length;
-  wb.textContent=s.fila.B.length;
-}
-function emitir(tipo){
-  s[tipo]++;
-  const cod=fmt(tipo,s[tipo]);
-  s.fila[tipo].push(cod);
-  save();
-  tn.textContent=cod;
-  tt.textContent=tipo==='A'?'Atendimento Geral':'Atendimento Prioritário';
-  td.textContent=new Date().toLocaleString('pt-PT');
-  setTimeout(()=>window.print(),100);
-}
-function chamar(){
-  const cod=s.fila.B.shift()||s.fila.A.shift();
-  if(!cod){alert('Sem senhas em espera.');return}
-  s.atual=cod;save();
-  if('speechSynthesis' in window){
-    const u=new SpeechSynthesisUtterance('Senha '+cod[0]+', '+parseInt(cod.slice(1)));
-    u.lang='pt-PT';speechSynthesis.speak(u);
+const $ = id => document.getElementById(id);
+const fmt = (t, n) => t + String(n).padStart(3, "0");
+const MAX = 999;
+
+onSnapshot(ref, snap => {
+  const s = snap.exists() ? snap.data() : VAZIO;
+  $("atual").textContent = s.atual || "—";
+  $("wa").textContent = (s.filaA || []).length;
+  $("wb").textContent = (s.filaB || []).length;
+  $("estado").textContent = "🟢 Ligado ao Firebase";
+}, err => {
+  $("estado").textContent = "🔴 Erro: " + err.code;
+  console.error(err);
+});
+
+window.emitir = async tipo => {
+  try {
+    const cod = await runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+      const s = snap.exists() ? snap.data() : { ...VAZIO };
+      const n = (s[tipo] || 0) >= MAX ? 1 : (s[tipo] || 0) + 1;
+      const c = fmt(tipo, n);
+      const f = "fila" + tipo;
+      tx.set(ref, { ...VAZIO, ...s, [tipo]: n, [f]: [...(s[f] || []), c] });
+      return c;
+    });
+    $("tn").textContent = cod;
+    $("tt").textContent = tipo === "A" ? "Atendimento Geral" : "Atendimento Prioritário";
+    $("td").textContent = new Date().toLocaleString("pt-PT");
+    setTimeout(() => window.print(), 100);
+  } catch (e) {
+    alert("Erro ao emitir: " + e.message);
   }
-}
-function reiniciar(){
-  if(confirm('Reiniciar todas as senhas?')){
-    s={A:0,B:0,fila:{A:[],B:[]},atual:null};save();
+};
+
+window.chamar = async () => {
+  try {
+    const cod = await runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return null;
+      const s = snap.data();
+      const filaA = [...(s.filaA || [])], filaB = [...(s.filaB || [])];
+      const c = filaB.shift() || filaA.shift();
+      if (!c) return null;
+      const historico = [s.atual, ...(s.historico || [])].filter(Boolean).slice(0, 4);
+      tx.update(ref, { filaA, filaB, atual: c, ts: Date.now(), historico });
+      return c;
+    });
+    if (!cod) alert("Sem senhas em espera.");
+  } catch (e) {
+    alert("Erro ao chamar: " + e.message);
   }
-}
-render();
+};
+
+window.reiniciar = async () => {
+  if (confirm("Reiniciar todas as senhas?")) await setDoc(ref, { ...VAZIO, ts: Date.now() });
+};
 </script>
 </body>
 </html>
