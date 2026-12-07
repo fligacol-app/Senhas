@@ -56,7 +56,7 @@ button:active{transform:scale(.97)}
   <span>Em espera A: <b id="wa">0</b></span>
   <span>Em espera B: <b id="wb">0</b></span>
 </div>
-<div id="estado">⏳ A ligar ao Firebase...</div>
+<div id="estado">🟡 A ligar ao servidor...</div>
 <button class="reset" onclick="reiniciar()">Reiniciar contadores</button>
 
 <div id="ticket">
@@ -74,12 +74,14 @@ const $ = id => document.getElementById(id);
 const fmt = (t, n) => t + String(n).padStart(3, "0");
 const MAX = 999;
 
-onSnapshot(ref, snap => {
+onSnapshot(ref, { includeMetadataChanges: true }, snap => {
   const s = snap.exists() ? snap.data() : VAZIO;
   $("atual").textContent = s.atual || "—";
   $("wa").textContent = (s.filaA || []).length;
   $("wb").textContent = (s.filaB || []).length;
-  $("estado").textContent = "🟢 Ligado ao Firebase";
+  $("estado").textContent = snap.metadata.fromCache
+    ? "🟡 A ligar ao servidor..."
+    : "🟢 Ligado ao Firebase";
 }, err => {
   $("estado").textContent = "🔴 Erro: " + err.code;
   console.error(err);
