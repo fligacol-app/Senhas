@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getFirestore, doc, runTransaction, onSnapshot, setDoc
+  initializeFirestore, doc, runTransaction, onSnapshot, setDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -14,7 +14,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app);
+export const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 export const ref = doc(db, "senhas", "estado");
 export const VAZIO = { A: 0, B: 0, filaA: [], filaB: [], atual: null, ts: 0, historico: [] };
 export { runTransaction, onSnapshot, setDoc };
