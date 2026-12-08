@@ -6,38 +6,210 @@
 <title>Gestão de Senhas</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--a:#2563eb;--b:#f59e0b;--ok:#10b981;--tx:#f1f5f9}
-*{box-sizing:border-box;font-family:'Montserrat',sans-serif}
-body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
-h1{font-weight:800;margin:0 0 4px}
-.sub{opacity:.6;margin-bottom:24px}
-.display{background:var(--card);border-radius:24px;padding:32px 64px;text-align:center;margin-bottom:24px;box-shadow:0 10px 30px #0006}
-.display small{opacity:.6;letter-spacing:3px;text-transform:uppercase}
-#atual{font-size:7rem;font-weight:800;line-height:1.1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;width:100%;max-width:800px}
-button{border:0;border-radius:18px;padding:26px;font-size:1.2rem;font-weight:800;color:#fff;cursor:pointer;transition:.15s;box-shadow:0 6px 18px #0005}
-button:hover{transform:translateY(-3px);filter:brightness(1.1)}
-button:active{transform:scale(.97)}
-.a{background:var(--a)}.b{background:var(--b)}.c{background:var(--ok);grid-column:1/-1}
-.info{margin-top:20px;display:flex;gap:24px;opacity:.8;font-weight:600}
-.reset{background:none;box-shadow:none;font-size:.8rem;opacity:.5;margin-top:16px;padding:8px}
-#estado{margin-top:12px;font-size:.85rem;opacity:.8}
-#ticket{display:none}
+:root{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --a:#2563eb;
+  --b:#f59e0b;
+  --ok:#10b981;
+  --danger:#dc2626;
+  --tx:#f1f5f9
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Montserrat',sans-serif
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px
+}
+
+h1{
+  font-weight:800;
+  margin:0 0 4px
+}
+
+.sub{
+  opacity:.6;
+  margin-bottom:24px
+}
+
+.display{
+  background:var(--card);
+  border-radius:24px;
+  padding:32px 64px;
+  text-align:center;
+  margin-bottom:24px;
+  box-shadow:0 10px 30px #0006
+}
+
+.display small{
+  opacity:.6;
+  letter-spacing:3px;
+  text-transform:uppercase
+}
+
+#atual{
+  font-size:7rem;
+  font-weight:800;
+  line-height:1.1
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+  width:100%;
+  max-width:800px
+}
+
+button{
+  border:0;
+  border-radius:18px;
+  padding:26px;
+  font-size:1.2rem;
+  font-weight:800;
+  color:#fff;
+  cursor:pointer;
+  transition:.15s;
+  box-shadow:0 6px 18px #0005
+}
+
+button:hover{
+  transform:translateY(-3px);
+  filter:brightness(1.1)
+}
+
+button:active{
+  transform:scale(.97)
+}
+
+.chamar{
+  background:var(--ok);
+  grid-column:1 / -1;
+  padding:40px;
+  font-size:2rem;
+  letter-spacing:1px;
+  box-shadow:0 12px 30px #0007
+}
+
+.emitir{
+  background:var(--card);
+  color:var(--tx);
+  padding:18px;
+  font-size:1rem;
+  font-weight:600;
+  border:1px solid #334155;
+  box-shadow:0 4px 12px #0004
+}
+
+.emitir small{
+  display:block;
+  font-size:.75rem;
+  opacity:.6;
+  margin-top:4px
+}
+
+.info{
+  margin-top:20px;
+  display:flex;
+  gap:24px;
+  opacity:.8;
+  font-weight:600
+}
+
+.reset{
+  background:none;
+  box-shadow:none;
+  font-size:.8rem;
+  opacity:.5;
+  margin-top:16px;
+  padding:8px
+}
+
+.reset:hover{
+  color:var(--danger);
+  opacity:.9
+}
+
+#estado{
+  margin-top:12px;
+  font-size:.85rem;
+  opacity:.8
+}
+
+#ticket{
+  display:none
+}
+
 @media print{
-  @page{size:80mm auto;margin:0}
-  body *{display:none!important}
-  #ticket,#ticket *{display:block!important}
-  body{background:#fff;color:#000;padding:0;display:block}
-  #ticket{width:72mm;margin:0 auto;padding:6mm 0;text-align:center;color:#000}
-  #ticket .n1{font-size:14pt;font-weight:800}
-  #ticket .t{font-size:11pt}
-  #ticket .num{font-size:60pt;font-weight:800;line-height:1.1;margin:6mm 0}
-  #ticket .tp{font-size:14pt;font-weight:600}
-  #ticket .d{font-size:9pt;margin-top:4mm}
+  @page{
+    size:80mm auto;
+    margin:0
+  }
+
+  body *{
+    display:none!important
+  }
+
+  #ticket,
+  #ticket *{
+    display:block!important
+  }
+
+  body{
+    background:#fff;
+    color:#000;
+    padding:0;
+    display:block
+  }
+
+  #ticket{
+    width:72mm;
+    margin:0 auto;
+    padding:6mm 0;
+    text-align:center;
+    color:#000
+  }
+
+  #ticket .n1{
+    font-size:14pt;
+    font-weight:800
+  }
+
+  #ticket .t{
+    font-size:11pt
+  }
+
+  #ticket .num{
+    font-size:60pt;
+    font-weight:800;
+    line-height:1.1;
+    margin:6mm 0
+  }
+
+  #ticket .tp{
+    font-size:14pt;
+    font-weight:600
+  }
+
+  #ticket .d{
+    font-size:9pt;
+    margin-top:4mm
+  }
 }
 </style>
 </head>
 <body>
+
 <h1>Gestão de Senhas</h1>
 <div class="sub">Farmácia da Liga</div>
 
@@ -47,17 +219,31 @@ button:active{transform:scale(.97)}
 </div>
 
 <div class="grid">
-  <button class="a" onclick="emitir('A')">Emitir senha A<br><small>Geral</small></button>
-  <button class="b" onclick="emitir('B')">Emitir senha B<br><small>Prioritária</small></button>
-  <button class="c" onclick="chamar()">Chamar senha</button>
+  <button class="chamar" onclick="chamar()">
+    Chamar senha
+  </button>
+
+  <button class="emitir" onclick="emitir('A')">
+    Emitir senha A
+    <small>Geral</small>
+  </button>
+
+  <button class="emitir" onclick="emitir('B')">
+    Emitir senha B
+    <small>Prioritária</small>
+  </button>
 </div>
 
 <div class="info">
   <span>Em espera A: <b id="wa">0</b></span>
   <span>Em espera B: <b id="wb">0</b></span>
 </div>
+
 <div id="estado">🟡 A ligar ao servidor...</div>
-<button class="reset" onclick="reiniciar()">Reiniciar contadores</button>
+
+<button class="reset" onclick="reiniciar()">
+  Reiniciar contagem e apagar dados no Firebase
+</button>
 
 <div id="ticket">
   <div class="n1">Farmácia da Liga</div>
@@ -68,17 +254,31 @@ button:active{transform:scale(.97)}
 </div>
 
 <script type="module">
-import { db, ref, VAZIO, runTransaction, onSnapshot, setDoc } from "./firebase.js";
+import {
+  db,
+  ref,
+  VAZIO,
+  runTransaction,
+  onSnapshot,
+  setDoc,
+  deleteDoc
+} from "./firebase.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (t, n) => t + String(n).padStart(3, "0");
 const MAX = 999;
 
-onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+const SENHA_REINICIO = "apagar03573";
+
+onSnapshot(ref, {
+  includeMetadataChanges: true
+}, snap => {
   const s = snap.exists() ? snap.data() : VAZIO;
+
   $("atual").textContent = s.atual || "—";
   $("wa").textContent = (s.filaA || []).length;
   $("wb").textContent = (s.filaB || []).length;
+
   $("estado").textContent = snap.metadata.fromCache
     ? "🟡 A ligar ao servidor..."
     : "🟢 Ligado ao Firebase";
@@ -92,15 +292,28 @@ window.emitir = async tipo => {
     const cod = await runTransaction(db, async tx => {
       const snap = await tx.get(ref);
       const s = snap.exists() ? snap.data() : { ...VAZIO };
+
       const n = (s[tipo] || 0) >= MAX ? 1 : (s[tipo] || 0) + 1;
       const c = fmt(tipo, n);
       const f = "fila" + tipo;
-      tx.set(ref, { ...VAZIO, ...s, [tipo]: n, [f]: [...(s[f] || []), c] });
+
+      tx.set(ref, {
+        ...VAZIO,
+        ...s,
+        [tipo]: n,
+        [f]: [...(s[f] || []), c]
+      });
+
       return c;
     });
+
     $("tn").textContent = cod;
-    $("tt").textContent = tipo === "A" ? "Atendimento Geral" : "Atendimento Prioritário";
+    $("tt").textContent = tipo === "A"
+      ? "Atendimento Geral"
+      : "Atendimento Prioritário";
+
     $("td").textContent = new Date().toLocaleString("pt-PT");
+
     setTimeout(() => window.print(), 100);
   } catch (e) {
     alert("Erro ao emitir: " + e.message);
@@ -111,15 +324,32 @@ window.chamar = async () => {
   try {
     const cod = await runTransaction(db, async tx => {
       const snap = await tx.get(ref);
+
       if (!snap.exists()) return null;
+
       const s = snap.data();
-      const filaA = [...(s.filaA || [])], filaB = [...(s.filaB || [])];
+      const filaA = [...(s.filaA || [])];
+      const filaB = [...(s.filaB || [])];
+
       const c = filaB.shift() || filaA.shift();
+
       if (!c) return null;
-      const historico = [s.atual, ...(s.historico || [])].filter(Boolean).slice(0, 4);
-      tx.update(ref, { filaA, filaB, atual: c, ts: Date.now(), historico });
+
+      const historico = [s.atual, ...(s.historico || [])]
+        .filter(Boolean)
+        .slice(0, 4);
+
+      tx.update(ref, {
+        filaA,
+        filaB,
+        atual: c,
+        ts: Date.now(),
+        historico
+      });
+
       return c;
     });
+
     if (!cod) alert("Sem senhas em espera.");
   } catch (e) {
     alert("Erro ao chamar: " + e.message);
@@ -127,8 +357,39 @@ window.chamar = async () => {
 };
 
 window.reiniciar = async () => {
-  if (confirm("Reiniciar todas as senhas?")) await setDoc(ref, { ...VAZIO, ts: Date.now() });
+  const senha = prompt(
+    "Introduz a senha para reiniciar a contagem e apagar os dados no Firebase:"
+  );
+
+  if (senha !== SENHA_REINICIO) {
+    if (senha !== null) {
+      alert("Senha incorreta. Reinício cancelado.");
+    }
+    return;
+  }
+
+  const confirmacao = confirm(
+    "Vais reiniciar a contagem e apagar TODOS os dados de senhas no Firebase.\n\n" +
+    "As filas, a senha atual, o histórico e os contadores serão eliminados.\n\n" +
+    "Tens a certeza?"
+  );
+
+  if (!confirmacao) return;
+
+  try {
+    await deleteDoc(ref);
+
+    await setDoc(ref, {
+      ...VAZIO,
+      ts: Date.now()
+    });
+
+    alert("Contagem reiniciada e dados apagados no Firebase.");
+  } catch (e) {
+    alert("Erro ao reiniciar: " + e.message);
+  }
 };
 </script>
+
 </body>
 </html>
